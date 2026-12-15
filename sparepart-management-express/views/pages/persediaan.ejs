@@ -1,0 +1,10 @@
+<%- include("../partials/layout-start") %>
+<section class="page-heading"><div><div class="eyebrow">INVENTORY</div><h1>Persediaan</h1><p>Pantau ketersediaan barang di pusat dan toko cabang.</p></div><button class="btn btn-secondary" onclick="window.print()"><i data-lucide="printer"></i> Cetak ringkasan</button></section>
+<section class="panel"><div class="toolbar"><div class="search-box"><i data-lucide="search"></i><input id="tableSearch" placeholder="Cari barang..."></div><select class="filter-select"><option>Semua lokasi</option><option>Bekasi</option><% branches.forEach(b => { %><option><%= b %></option><% }) %></select></div>
+<div class="table-scroll"><table id="dataTable"><thead><tr><th>Barang</th><th>Bekasi</th><th>Jakarta</th><th>Semarang</th><th>Surabaya</th><th>Bandung</th><th>Malang</th></tr></thead><tbody>
+<tr><td><strong>Kampas Rem Depan</strong><small class="subline">BRK-001</small></td><td>100</td><td>50</td><td>20</td><td>35</td><td>18</td><td>12</td></tr>
+<tr><td><strong>Filter Oli</strong><small class="subline">FLT-022</small></td><td>75</td><td>24</td><td>9</td><td>18</td><td>11</td><td>7</td></tr>
+<tr><td><strong>Busi Iridium</strong><small class="subline">BTR-005</small></td><td>120</td><td>42</td><td>15</td><td>30</td><td>20</td><td>14</td></tr>
+<tr><td><strong>Filter Udara</strong><small class="subline">FLT-030</small></td><td>65</td><td>31</td><td>18</td><td>22</td><td>16</td><td>9</td></tr>
+</tbody></table></div><p class="note"><i data-lucide="info"></i> Data ilustrasi. Angka stok lintas lokasi nantinya berasal dari data sinkronisasi antardatabase.</p></section>
+<%- include("../partials/layout-end") %>

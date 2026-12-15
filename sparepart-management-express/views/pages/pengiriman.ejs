@@ -1,0 +1,7 @@
+<%- include("../partials/layout-start") %>
+<section class="page-heading"><div><div class="eyebrow">LOGISTIK INTERNAL</div><h1>Pengiriman barang</h1><p>Pantau barang yang dikirim dari satu lokasi ke lokasi lain.</p></div></section>
+<section class="panel"><div class="toolbar"><div class="search-box"><i data-lucide="search"></i><input id="tableSearch" placeholder="Cari nomor pengiriman atau barang..."></div><select class="filter-select"><option>Semua status</option><option>Disiapkan</option><option>Dalam perjalanan</option><option>Diterima</option></select></div>
+<div class="table-scroll"><table id="dataTable"><thead><tr><th>No. pengiriman</th><th>Asal</th><th>Tujuan</th><th>Barang</th><th>Jumlah</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>
+<% shipments.forEach(s => { %><tr><td class="mono"><%= s.id %></td><td><%= s.from %></td><td><%= s.to %></td><td><strong><%= s.item %></strong></td><td><%= s.qty %></td><td><%= s.date %></td><td><span class="status <%= s.status === "Diterima" ? "success" : s.status === "Dalam perjalanan" ? "info" : "warning" %>"><%= s.status %></span></td></tr><% }) %>
+</tbody></table></div></section>
+<%- include("../partials/layout-end") %>

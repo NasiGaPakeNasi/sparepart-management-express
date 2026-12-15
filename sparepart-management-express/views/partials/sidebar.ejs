@@ -1,0 +1,47 @@
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="/?role=<%= role %>&branch=<%= encodeURIComponent(branch) %>">
+    <span class="brand-mark">sp</span>
+    <span class="brand-copy"><strong>sparepart<span>.</span></strong><small>management system</small></span>
+  </a>
+
+  <div class="workspace">
+    <div class="section-caption">WORKSPACE</div>
+    <label for="roleSelect">Mode aplikasi</label>
+    <select id="roleSelect" class="select-control">
+      <option value="pusat" <%= role === "pusat" ? "selected" : "" %>>Pusat · Bekasi</option>
+      <option value="cabang" <%= role === "cabang" ? "selected" : "" %>>Toko cabang</option>
+    </select>
+    <div id="branchPicker" class="<%= role === "pusat" ? "hidden" : "" %>">
+      <label for="branchSelect">Lokasi cabang</label>
+      <select id="branchSelect" class="select-control">
+        <% branches.forEach(name => { %>
+          <option value="<%= name %>" <%= branch === name ? "selected" : "" %>><%= name %></option>
+        <% }) %>
+      </select>
+    </div>
+  </div>
+
+  <nav class="nav-menu">
+    <% menu.forEach(group => { %>
+      <div class="nav-group">
+        <div class="section-caption"><%= group.title %></div>
+        <% group.items.forEach(item => { %>
+          <a class="nav-link <%= activePath === item.path ? "active" : "" %>"
+             href="<%= item.path %>?role=<%= role %>&branch=<%= encodeURIComponent(branch) %>">
+            <i data-lucide="<%= item.icon %>"></i><span><%= item.label %></span>
+          </a>
+        <% }) %>
+      </div>
+    <% }) %>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="help-box">
+      <div class="help-icon"><i data-lucide="life-buoy"></i></div>
+      <strong>Butuh bantuan?</strong>
+      <p>Hubungi administrator sistem untuk bantuan akses.</p>
+      <a href="#">Pusat bantuan <i data-lucide="arrow-up-right"></i></a>
+    </div>
+    <div class="version">Sparepart Management · v1.0</div>
+  </div>
+</aside>

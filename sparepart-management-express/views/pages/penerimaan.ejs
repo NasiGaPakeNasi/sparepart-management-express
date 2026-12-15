@@ -1,0 +1,4 @@
+<%- include("../partials/layout-start") %>
+<section class="page-heading"><div><div class="eyebrow">KONFIRMASI BARANG</div><h1>Penerimaan barang</h1><p>Catat jumlah dan kondisi barang yang benar-benar diterima toko.</p></div></section>
+<section class="panel"><div class="empty-state"><div class="empty-icon"><i data-lucide="package-check"></i></div><h2>Belum ada penerimaan yang perlu diproses</h2><p>Daftar penerimaan akan muncul ketika ada pengiriman yang tiba di lokasi ini.</p><a class="btn btn-secondary" href="/pengiriman?role=<%= role %>&branch=<%= encodeURIComponent(branch) %>">Lihat pengiriman</a></div></section>
+<%- include("../partials/layout-end") %>

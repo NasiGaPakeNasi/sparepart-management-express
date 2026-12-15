@@ -1,0 +1,13 @@
+<header class="topbar">
+  <button class="mobile-menu icon-button" id="mobileMenu" aria-label="Buka menu"><i data-lucide="menu"></i></button>
+  <div class="breadcrumb"><span>Workspace</span><i data-lucide="chevron-right"></i><strong><%= title %></strong></div>
+  <div class="topbar-actions">
+    <div class="connection-pill"><span class="pulse-dot"></span> Mode demo</div>
+    <button class="icon-button notification-button" aria-label="Notifikasi"><i data-lucide="bell"></i><span class="notification-dot"></span></button>
+    <div class="user-profile">
+      <div class="avatar"><%= role === "pusat" ? "P" : branch.charAt(0) %></div>
+      <div class="user-meta"><strong><%= userLabel %></strong><small><%= modeLabel %></small></div>
+      <i data-lucide="chevron-down" class="muted-icon"></i>
+    </div>
+  </div>
+</header>

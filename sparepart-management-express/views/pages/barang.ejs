@@ -1,0 +1,10 @@
+<%- include("../partials/layout-start") %>
+<section class="page-heading"><div><div class="eyebrow">KATALOG PRODUK</div><h1>Master barang</h1><p>Informasi sparepart dan harga resmi yang dikelola oleh pusat.</p></div><% if (role === "pusat") { %><button class="btn btn-primary" onclick="demoNotice('Form tambah barang akan dihubungkan ke backend.')"><i data-lucide="plus"></i> Tambah barang</button><% } %></section>
+<section class="panel">
+  <div class="toolbar"><div class="search-box"><i data-lucide="search"></i><input id="tableSearch" placeholder="Cari kode atau nama barang..."></div><select class="filter-select"><option>Semua kategori</option><option>Sistem pengereman</option><option>Pelumas</option><option>Filter</option></select><select class="filter-select"><option>Semua status</option><option>Tersedia</option><option>Stok menipis</option><option>Habis</option></select></div>
+  <div class="table-scroll"><table id="dataTable"><thead><tr><th>Kode barang</th><th>Nama barang</th><th>Merek</th><th>Kategori</th><th>Stok contoh</th><th>Harga jual</th><th>Status</th></tr></thead><tbody>
+    <% products.forEach(p => { %><tr><td class="mono"><%= p.code %></td><td><strong><%= p.name %></strong></td><td><%= p.brand %></td><td><%= p.category %></td><td><%= p.stock %></td><td><%= p.price %></td><td><span class="status <%= p.status === "Tersedia" ? "success" : p.status === "Habis" ? "danger" : "warning" %>"><%= p.status %></span></td></tr><% }) %>
+  </tbody></table></div>
+  <div class="table-footer"><span>Menampilkan <%= products.length %> contoh barang</span><span>Data ilustrasi · belum terhubung MongoDB</span></div>
+</section>
+<%- include("../partials/layout-end") %>
