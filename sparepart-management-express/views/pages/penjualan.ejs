@@ -1,4 +1,73 @@
 <%- include("../partials/layout-start") %>
-<section class="page-heading"><div><div class="eyebrow">TOKO CABANG</div><h1>Penjualan</h1><p>Catat transaksi penjualan sparepart kepada pelanggan.</p></div><button class="btn btn-primary" onclick="demoNotice('Form penjualan akan dihubungkan ke backend dan stok lokal.')"><i data-lucide="plus"></i> Transaksi baru</button></section>
-<section class="panel"><div class="empty-state"><div class="empty-icon"><i data-lucide="shopping-bag"></i></div><h2>Modul penjualan siap dikembangkan</h2><p>Halaman ini disediakan untuk transaksi pelanggan pada toko cabang. Pusat Bekasi tidak melakukan penjualan.</p></div></section>
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">OPERASIONAL TOKO · FRAGMENTED TRANSACTION</div>
+    <h1>Penjualan (<%= branch %>)</h1>
+    <p>Transaksi kasir lokal node <%= branch %>. Otomatis memotong stok lokal tanpa memengaruhi cabang lain.</p>
+  </div>
+</section>
+
+<section class="panel" style="margin-bottom: 1.5rem; padding: 1.25rem;">
+  <h3 style="margin-top: 0; margin-bottom: 1rem;">Catat Penjualan Baru</h3>
+  <form method="POST" action="/penjualan" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: end;">
+    <input type="hidden" name="role" value="<%= role %>">
+    <input type="hidden" name="branch" value="<%= branch %>">
+    <input type="hidden" name="kode_cabang" value="<%= activeCabang %>">
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Nama Pelanggan</label>
+      <input type="text" name="nama_pelanggan" placeholder="Pelanggan Umum" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Pilih Sparepart (Stok Lokal)</label>
+      <select name="kode_part" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <% products.forEach(p => { %>
+          <option value="<%= p.code %>"><%= p.code %> - <%= p.name %> (<%= p.price %> · Stok: <%= p.stock %>)</option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Jumlah Beli (Qty)</label>
+      <input type="number" name="qty" required min="1" value="1" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Simpan Transaksi</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>No. Nota</th>
+          <th>Pelanggan</th>
+          <th>Barang</th>
+          <th>Qty</th>
+          <th>Total Harga</th>
+          <th>Tanggal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (sales.length === 0) { %>
+          <tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: #64748b;">Belum ada transaksi penjualan di node <%= branch %>.</td></tr>
+        <% } %>
+        <% sales.forEach(trx => { %>
+          <tr>
+            <td class="mono"><%= trx.no_nota %></td>
+            <td><%= trx.nama_pelanggan %></td>
+            <td><strong><%= trx.nama_barang || trx.kode_part %></strong></td>
+            <td><%= trx.qty %></td>
+            <td><strong>Rp<%= Number(trx.total || 0).toLocaleString("id-ID") %></strong></td>
+            <td><%= new Date(trx.tanggal).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
 <%- include("../partials/layout-end") %>

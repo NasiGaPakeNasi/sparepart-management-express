@@ -1,6 +1,57 @@
 <%- include("../partials/layout-start") %>
-<section class="page-heading"><div><div class="eyebrow">JARINGAN TOKO</div><h1>Data cabang</h1><p>Daftar lokasi operasional yang terhubung dengan pusat Bekasi.</p></div></section>
-<section class="branch-grid">
-<% branches.forEach((b, i) => { %><article class="branch-card"><div class="branch-card-top"><div class="branch-avatar"><i data-lucide="store"></i></div><span class="status success">Terdaftar</span></div><h2><%= b %></h2><p>Toko sparepart otomotif</p><div class="branch-meta"><span><i data-lucide="database"></i> Database cabang</span><span><i data-lucide="activity"></i> Status demo</span></div><a class="text-link" href="/?role=cabang&branch=<%= encodeURIComponent(b) %>">Buka dashboard <i data-lucide="arrow-up-right"></i></a></article><% }) %>
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">TOPOLOGI JARINGAN</div>
+    <h1>Cabang & Status Node</h1>
+    <p>Pemantauan koneksi 5 node MongoDB melalui jaringan mesh Tailscale.</p>
+  </div>
+  <% if (isCenter && pendingSyncCount > 0) { %>
+    <form method="POST" action="/cabang/sync">
+      <input type="hidden" name="role" value="<%= role %>">
+      <input type="hidden" name="branch" value="<%= branch %>">
+      <button type="submit" class="btn btn-primary">
+        <i data-lucide="refresh-cw"></i> Sinkronkan <%= pendingSyncCount %> Antrean Pending
+      </button>
+    </form>
+  <% } %>
+</section>
+
+<section class="panel">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Lokasi Cabang</th>
+          <th>Peran Node</th>
+          <th>IP Tailscale</th>
+          <th>Stok Tersimpan</th>
+          <th>Status Koneksi</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% branchNodes.forEach(n => { %>
+          <tr>
+            <td class="mono"><strong><%= n.code %></strong></td>
+            <td><%= n.name %></td>
+            <td><%= n.role.toUpperCase() %></td>
+            <td class="mono"><%= n.ip %>:27017</td>
+            <td><%= n.totalStock %> unit</td>
+            <td><span class="status <%= n.online ? 'success' : 'danger' %>"><%= n.status %></span></td>
+            <td>
+              <a class="btn btn-secondary" style="padding: 0.35rem 0.65rem; font-size: 0.8rem;" href="/?role=<%= n.role %>&branch=<%= encodeURIComponent(n.name) %>">
+                Buka Mode <%= n.name %>
+              </a>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span>Database seragam: <strong>db_sparepart</strong></span>
+    <span>Antrean sinkronisasi master tertunda: <strong><%= pendingSyncCount %></strong></span>
+  </div>
 </section>
 <%- include("../partials/layout-end") %>

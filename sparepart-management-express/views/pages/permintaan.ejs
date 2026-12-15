@@ -1,18 +1,99 @@
 <%- include("../partials/layout-start") %>
-<section class="page-heading"><div><div class="eyebrow">TRANSFER INTERNAL</div><h1>Permintaan barang</h1><p>Ajukan kebutuhan stok atau tindak lanjuti permintaan dari lokasi lain.</p></div><button class="btn btn-primary" id="openRequest"><i data-lucide="plus"></i> Buat permintaan</button></section>
-<% if (query.created) { %><div class="alert alert-info"><i data-lucide="info"></i> Permintaan demo diterima. Data belum disimpan ke MongoDB.</div><% } %>
-<section class="panel"><div class="toolbar"><div class="search-box"><i data-lucide="search"></i><input id="tableSearch" placeholder="Cari nomor, barang, atau cabang..."></div><select class="filter-select"><option>Semua status</option><option>Menunggu persetujuan</option><option>Disetujui</option><option>Dalam pengiriman</option><option>Diterima</option></select></div>
-<div class="table-scroll"><table id="dataTable"><thead><tr><th>Nomor permintaan</th><th>Peminta</th><th>Penyedia</th><th>Barang</th><th>Jumlah</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>
-<% requests.forEach(r => { %><tr><td class="mono"><%= r.id %></td><td><%= r.from %></td><td><%= r.to %></td><td><strong><%= r.item %></strong></td><td><%= r.qty %></td><td><%= r.date %></td><td><span class="status <%= r.status === "Disetujui" ? "success" : r.status === "Dalam pengiriman" ? "info" : r.status === "Diterima" ? "neutral" : "warning" %>"><%= r.status %></span></td></tr><% }) %>
-</tbody></table></div></section>
-<div class="modal-backdrop" id="requestModal"><div class="modal-card"><div class="modal-heading"><div><h2>Buat permintaan barang</h2><p>Lengkapi informasi kebutuhan transfer stok.</p></div><button class="icon-button" id="closeRequest" aria-label="Tutup"><i data-lucide="x"></i></button></div>
-<form method="POST" action="/permintaan" class="form-grid">
-<input type="hidden" name="role" value="<%= role %>"><input type="hidden" name="branch" value="<%= branch %>">
-<div class="form-field"><label>Cabang peminta</label><select name="from" required><% branches.forEach(b => { %><option value="<%= b %>" <%= branch === b ? "selected" : "" %>><%= b %></option><% }) %></select></div>
-<div class="form-field"><label>Lokasi penyedia</label><select name="to" required><option value="Bekasi">Pusat Bekasi</option><% branches.forEach(b => { %><option value="<%= b %>"><%= b %></option><% }) %></select></div>
-<div class="form-field full"><label>Barang</label><select name="item" required><% products.forEach(p => { %><option value="<%= p.name %>"><%= p.name %> · <%= p.code %></option><% }) %></select></div>
-<div class="form-field full"><label>Jumlah</label><input type="number" name="qty" min="1" required placeholder="Masukkan jumlah barang"></div>
-<div class="form-field full"><label>Alasan permintaan</label><textarea name="reason" rows="3" placeholder="Jelaskan kebutuhan barang"></textarea></div>
-<div class="modal-actions full"><button type="button" class="btn btn-secondary" id="cancelRequest">Batal</button><button type="submit" class="btn btn-primary">Kirim permintaan</button></div>
-</form></div></div>
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">OPERASIONAL · RESTOCK</div>
+    <h1>Permintaan barang</h1>
+    <p>Pengajuan kebutuhan stok antar-cabang atau dari cabang ke Pusat Bekasi.</p>
+  </div>
+  <button type="button" class="btn btn-primary" onclick="const f = document.getElementById('formReqPanel'); f.style.display = f.style.display === 'none' ? 'block' : 'none';">
+    <i data-lucide="plus"></i> Buat permintaan
+  </button>
+</section>
+
+<section id="formReqPanel" class="panel" style="display: none; margin-bottom: 1.5rem; padding: 1.25rem;">
+  <h3 style="margin-top: 0; margin-bottom: 1rem;">Form Permintaan Stok dari <%= branch %> (<%= activeCabang %>)</h3>
+  <form method="POST" action="/permintaan" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: end;">
+    <input type="hidden" name="role" value="<%= role %>">
+    <input type="hidden" name="branch" value="<%= branch %>">
+    <input type="hidden" name="kode_cabang" value="<%= activeCabang %>">
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Minta ke Lokasi Penyedia</label>
+      <select name="kode_cabang_tujuan" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <% branchNodes.filter(n => n.code !== activeCabang).forEach(n => { %>
+          <option value="<%= n.code %>" <%= n.code === 'BKS' ? 'selected' : '' %>><%= n.name %> (<%= n.code %>)</option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Sparepart</label>
+      <select name="kode_part" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <% products.forEach(p => { %>
+          <option value="<%= p.code %>"><%= p.code %> - <%= p.name %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Jumlah Diminta</label>
+      <input type="number" name="qty" required min="1" placeholder="Contoh: 20" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Kirim Permintaan</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Kode Permintaan</th>
+          <th>Peminta</th>
+          <th>Penyedia</th>
+          <th>Barang</th>
+          <th>Qty</th>
+          <th>Tanggal</th>
+          <th>Status</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (requests.length === 0) { %>
+          <tr><td colspan="8" style="text-align: center; padding: 1.5rem; color: #64748b;">Belum ada data permintaan barang.</td></tr>
+        <% } %>
+        <% requests.forEach(r => { %>
+          <tr>
+            <td class="mono"><%= r.id %></td>
+            <td><strong><%= r.from %></strong></td>
+            <td><%= r.to %></td>
+            <td><%= r.item %></td>
+            <td><%= r.qty %></td>
+            <td><%= r.date %></td>
+            <td><span class="status <%= r.status === 'Disetujui' ? 'success' : 'warning' %>"><%= r.status %></span></td>
+            <td>
+              <% if (r.status === "Menunggu persetujuan" && (isCenter || r.kode_cabang_tujuan === activeCabang)) { %>
+                <form method="POST" action="/permintaan/approve" style="margin: 0;">
+                  <input type="hidden" name="role" value="<%= role %>">
+                  <input type="hidden" name="branch" value="<%= branch %>">
+                  <input type="hidden" name="kode_permintaan" value="<%= r.id %>">
+                  <input type="hidden" name="peminta" value="<%= r.kode_cabang_peminta %>">
+                  <input type="hidden" name="penyedia" value="<%= r.kode_cabang_tujuan %>">
+                  <input type="hidden" name="kode_part" value="<%= r.kode_part %>">
+                  <input type="hidden" name="qty" value="<%= r.qty %>">
+                  <button type="submit" class="btn btn-primary" style="padding: 0.3rem 0.6rem; font-size: 0.8rem;">Setujui & Kirim</button>
+                </form>
+              <% } else { %>
+                <span style="color: #94a3b8; font-size: 0.8rem;">-</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
 <%- include("../partials/layout-end") %>

@@ -1,10 +1,95 @@
 <%- include("../partials/layout-start") %>
-<section class="page-heading"><div><div class="eyebrow">KATALOG PRODUK</div><h1>Master barang</h1><p>Informasi sparepart dan harga resmi yang dikelola oleh pusat.</p></div><% if (role === "pusat") { %><button class="btn btn-primary" onclick="demoNotice('Form tambah barang akan dihubungkan ke backend.')"><i data-lucide="plus"></i> Tambah barang</button><% } %></section>
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">KATALOG PRODUK (REPLICATED MASTER)</div>
+    <h1>Master barang</h1>
+    <p>Katalog sparepart dan harga resmi dari Pusat Bekasi yang direplikasi ke seluruh node cabang.</p>
+  </div>
+  <% if (role === "pusat") { %>
+    <button type="button" class="btn btn-primary" onclick="const f = document.getElementById('formBarangPanel'); f.style.display = f.style.display === 'none' ? 'block' : 'none';">
+      <i data-lucide="plus"></i> Tambah barang
+    </button>
+  <% } %>
+</section>
+
+<% if (role === "pusat") { %>
+<section id="formBarangPanel" class="panel" style="display: none; margin-bottom: 1.5rem; padding: 1.25rem;">
+  <h3 style="margin-top: 0; margin-bottom: 1rem;">Tambah Master Barang Baru (Auto-Replicate ke Cabang)</h3>
+  <form method="POST" action="/barang" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 0.75rem; align-items: end;">
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Kode Part</label>
+      <input type="text" name="kode_part" required placeholder="Contoh: SP001" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Nama Barang</label>
+      <input type="text" name="nama_barang" required placeholder="Kampas Rem Depan" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Merek</label>
+      <input type="text" name="merk_sparepart" required placeholder="Aspira" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Kategori</label>
+      <select name="kategori" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <option value="Sistem pengereman">Sistem pengereman</option>
+        <option value="Pelumas">Pelumas</option>
+        <option value="Filter">Filter</option>
+        <option value="Sistem pengapian">Sistem pengapian</option>
+        <option value="Transmisi">Transmisi</option>
+        <option value="Kelistrikan">Kelistrikan</option>
+      </select>
+    </div>
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Harga Jual (Rp)</label>
+      <input type="number" name="harga_jual" required min="0" placeholder="65000" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+    <div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Simpan & Replikasi</button>
+    </div>
+  </form>
+</section>
+<% } %>
+
 <section class="panel">
-  <div class="toolbar"><div class="search-box"><i data-lucide="search"></i><input id="tableSearch" placeholder="Cari kode atau nama barang..."></div><select class="filter-select"><option>Semua kategori</option><option>Sistem pengereman</option><option>Pelumas</option><option>Filter</option></select><select class="filter-select"><option>Semua status</option><option>Tersedia</option><option>Stok menipis</option><option>Habis</option></select></div>
-  <div class="table-scroll"><table id="dataTable"><thead><tr><th>Kode barang</th><th>Nama barang</th><th>Merek</th><th>Kategori</th><th>Stok contoh</th><th>Harga jual</th><th>Status</th></tr></thead><tbody>
-    <% products.forEach(p => { %><tr><td class="mono"><%= p.code %></td><td><strong><%= p.name %></strong></td><td><%= p.brand %></td><td><%= p.category %></td><td><%= p.stock %></td><td><%= p.price %></td><td><span class="status <%= p.status === "Tersedia" ? "success" : p.status === "Habis" ? "danger" : "warning" %>"><%= p.status %></span></td></tr><% }) %>
-  </tbody></table></div>
-  <div class="table-footer"><span>Menampilkan <%= products.length %> contoh barang</span><span>Data ilustrasi · belum terhubung MongoDB</span></div>
+  <div class="toolbar">
+    <div class="search-box"><i data-lucide="search"></i><input id="tableSearch" placeholder="Cari kode atau nama barang..."></div>
+    <select class="filter-select"><option>Semua kategori</option><option>Sistem pengereman</option><option>Pelumas</option><option>Filter</option></select>
+    <select class="filter-select"><option>Semua status</option><option>Tersedia</option><option>Stok menipis</option><option>Habis</option></select>
+  </div>
+  <div class="table-scroll">
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Kode barang</th>
+          <th>Nama barang</th>
+          <th>Merek</th>
+          <th>Kategori</th>
+          <th>Total stok nasional</th>
+          <th>Harga jual</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (products.length === 0) { %>
+          <tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">Belum ada data master barang di MongoDB. Klik <strong>Tambah barang</strong> di kanan atas.</td></tr>
+        <% } %>
+        <% products.forEach(p => { %>
+          <tr>
+            <td class="mono"><%= p.code %></td>
+            <td><strong><%= p.name %></strong></td>
+            <td><%= p.brand %></td>
+            <td><%= p.category %></td>
+            <td><%= p.stock %></td>
+            <td><%= p.price %></td>
+            <td><span class="status <%= p.status === "Tersedia" ? "success" : p.status === "Habis" ? "danger" : "warning" %>"><%= p.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <div class="table-footer">
+    <span>Menampilkan <%= products.length %> katalog barang</span>
+    <span>Terhubung ke MongoDB Cluster (5 Node)</span>
+  </div>
 </section>
 <%- include("../partials/layout-end") %>

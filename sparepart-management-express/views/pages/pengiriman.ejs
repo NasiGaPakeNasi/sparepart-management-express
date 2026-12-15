@@ -1,7 +1,82 @@
 <%- include("../partials/layout-start") %>
-<section class="page-heading"><div><div class="eyebrow">LOGISTIK INTERNAL</div><h1>Pengiriman barang</h1><p>Pantau barang yang dikirim dari satu lokasi ke lokasi lain.</p></div></section>
-<section class="panel"><div class="toolbar"><div class="search-box"><i data-lucide="search"></i><input id="tableSearch" placeholder="Cari nomor pengiriman atau barang..."></div><select class="filter-select"><option>Semua status</option><option>Disiapkan</option><option>Dalam perjalanan</option><option>Diterima</option></select></div>
-<div class="table-scroll"><table id="dataTable"><thead><tr><th>No. pengiriman</th><th>Asal</th><th>Tujuan</th><th>Barang</th><th>Jumlah</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>
-<% shipments.forEach(s => { %><tr><td class="mono"><%= s.id %></td><td><%= s.from %></td><td><%= s.to %></td><td><strong><%= s.item %></strong></td><td><%= s.qty %></td><td><%= s.date %></td><td><span class="status <%= s.status === "Diterima" ? "success" : s.status === "Dalam perjalanan" ? "info" : "warning" %>"><%= s.status %></span></td></tr><% }) %>
-</tbody></table></div></section>
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">OPERASIONAL · DISTRIBUSI</div>
+    <h1>Pengiriman</h1>
+    <p>Pengiriman fisik sparepart dari <%= branch %> ke cabang tujuan (memotong stok pengirim).</p>
+  </div>
+  <button type="button" class="btn btn-primary" onclick="const f = document.getElementById('formShipPanel'); f.style.display = f.style.display === 'none' ? 'block' : 'none';">
+    <i data-lucide="truck"></i> Kirim barang
+  </button>
+</section>
+
+<section id="formShipPanel" class="panel" style="display: none; margin-bottom: 1.5rem; padding: 1.25rem;">
+  <h3 style="margin-top: 0; margin-bottom: 1rem;">Buat Pengiriman Baru dari <%= branch %> (<%= activeCabang %>)</h3>
+  <form method="POST" action="/pengiriman" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: end;">
+    <input type="hidden" name="role" value="<%= role %>">
+    <input type="hidden" name="branch" value="<%= branch %>">
+    <input type="hidden" name="kode_cabang" value="<%= activeCabang %>">
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Cabang Tujuan</label>
+      <select name="ke_cabang" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <% branchNodes.filter(n => n.code !== activeCabang).forEach(n => { %>
+          <option value="<%= n.code %>"><%= n.name %> (<%= n.code %>)</option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Sparepart (Stok <%= branch %>)</label>
+      <select name="kode_part" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <% products.forEach(p => { %>
+          <option value="<%= p.code %>"><%= p.code %> - <%= p.name %> (Stok: <%= p.localStock %>)</option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Jumlah Kirim</label>
+      <input type="number" name="qty" required min="1" placeholder="Contoh: 20" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Proses Pengiriman</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>No. Resi</th>
+          <th>Dari</th>
+          <th>Tujuan</th>
+          <th>Barang</th>
+          <th>Qty</th>
+          <th>Tanggal</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (shipments.length === 0) { %>
+          <tr><td colspan="7" style="text-align: center; padding: 1.5rem; color: #64748b;">Belum ada riwayat pengiriman barang.</td></tr>
+        <% } %>
+        <% shipments.forEach(s => { %>
+          <tr>
+            <td class="mono"><%= s.id %></td>
+            <td><%= s.from %></td>
+            <td><strong><%= s.to %></strong></td>
+            <td><%= s.item %></td>
+            <td><%= s.qty %></td>
+            <td><%= s.date %></td>
+            <td><span class="status <%= s.status === 'Diterima' ? 'success' : 'warning' %>"><%= s.status %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
 <%- include("../partials/layout-end") %>

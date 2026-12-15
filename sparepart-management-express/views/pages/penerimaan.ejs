@@ -1,4 +1,90 @@
 <%- include("../partials/layout-start") %>
-<section class="page-heading"><div><div class="eyebrow">KONFIRMASI BARANG</div><h1>Penerimaan barang</h1><p>Catat jumlah dan kondisi barang yang benar-benar diterima toko.</p></div></section>
-<section class="panel"><div class="empty-state"><div class="empty-icon"><i data-lucide="package-check"></i></div><h2>Belum ada penerimaan yang perlu diproses</h2><p>Daftar penerimaan akan muncul ketika ada pengiriman yang tiba di lokasi ini.</p><a class="btn btn-secondary" href="/pengiriman?role=<%= role %>&branch=<%= encodeURIComponent(branch) %>">Lihat pengiriman</a></div></section>
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">OPERASIONAL · INBOUND</div>
+    <h1>Penerimaan barang</h1>
+    <p>Konfirmasi paket kiriman yang masuk ke node <strong><%= branch %> (<%= activeCabang %>)</strong>.</p>
+  </div>
+</section>
+
+<section class="panel" style="margin-bottom: 1.5rem;">
+  <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0;">
+    <h3 style="margin: 0;">Kiriman Dalam Perjalanan Menuju <%= branch %></h3>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>No. Resi</th>
+          <th>Asal Pengirim</th>
+          <th>Barang</th>
+          <th>Qty</th>
+          <th>Tanggal Kirim</th>
+          <th>Konfirmasi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (shipments.length === 0) { %>
+          <tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: #64748b;">Tidak ada kiriman yang menunggu konfirmasi di <%= branch %>.</td></tr>
+        <% } %>
+        <% shipments.forEach(s => { %>
+          <tr>
+            <td class="mono"><%= s.id %></td>
+            <td><%= s.from %></td>
+            <td><strong><%= s.item %></strong></td>
+            <td><%= s.qty %></td>
+            <td><%= s.date %></td>
+            <td>
+              <form method="POST" action="/penerimaan" style="margin: 0;">
+                <input type="hidden" name="role" value="<%= role %>">
+                <input type="hidden" name="branch" value="<%= branch %>">
+                <input type="hidden" name="kode_cabang" value="<%= activeCabang %>">
+                <input type="hidden" name="no_resi" value="<%= s.id %>">
+                <input type="hidden" name="dari_cabang" value="<%= s.dari_cabang %>">
+                <input type="hidden" name="kode_part" value="<%= s.kode_part %>">
+                <input type="hidden" name="qty" value="<%= s.qty %>">
+                <button type="submit" class="btn btn-primary" style="padding: 0.35rem 0.75rem; font-size: 0.8rem;">
+                  Konfirmasi Terima (+<%= s.qty %> Stok)
+                </button>
+              </form>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="panel">
+  <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0;">
+    <h3 style="margin: 0;">Riwayat Penerimaan Node <%= branch %></h3>
+  </div>
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>No. Resi</th>
+          <th>Dari Cabang</th>
+          <th>Kode Barang</th>
+          <th>Qty Diterima</th>
+          <th>Tanggal Diterima</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (receipts.length === 0) { %>
+          <tr><td colspan="5" style="text-align: center; padding: 1.5rem; color: #64748b;">Belum ada riwayat penerimaan di node ini.</td></tr>
+        <% } %>
+        <% receipts.forEach(rc => { %>
+          <tr>
+            <td class="mono"><%= rc.no_resi %></td>
+            <td><%= rc.dari_cabang %></td>
+            <td><strong><%= rc.nama_barang || rc.kode_part %></strong></td>
+            <td>+<%= rc.qty %></td>
+            <td><%= new Date(rc.tanggal).toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" }) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</section>
 <%- include("../partials/layout-end") %>

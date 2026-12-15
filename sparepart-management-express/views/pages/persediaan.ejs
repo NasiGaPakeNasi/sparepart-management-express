@@ -1,10 +1,109 @@
 <%- include("../partials/layout-start") %>
-<section class="page-heading"><div><div class="eyebrow">INVENTORY</div><h1>Persediaan</h1><p>Pantau ketersediaan barang di pusat dan toko cabang.</p></div><button class="btn btn-secondary" onclick="window.print()"><i data-lucide="printer"></i> Cetak ringkasan</button></section>
-<section class="panel"><div class="toolbar"><div class="search-box"><i data-lucide="search"></i><input id="tableSearch" placeholder="Cari barang..."></div><select class="filter-select"><option>Semua lokasi</option><option>Bekasi</option><% branches.forEach(b => { %><option><%= b %></option><% }) %></select></div>
-<div class="table-scroll"><table id="dataTable"><thead><tr><th>Barang</th><th>Bekasi</th><th>Jakarta</th><th>Semarang</th><th>Surabaya</th><th>Bandung</th><th>Malang</th></tr></thead><tbody>
-<tr><td><strong>Kampas Rem Depan</strong><small class="subline">BRK-001</small></td><td>100</td><td>50</td><td>20</td><td>35</td><td>18</td><td>12</td></tr>
-<tr><td><strong>Filter Oli</strong><small class="subline">FLT-022</small></td><td>75</td><td>24</td><td>9</td><td>18</td><td>11</td><td>7</td></tr>
-<tr><td><strong>Busi Iridium</strong><small class="subline">BTR-005</small></td><td>120</td><td>42</td><td>15</td><td>30</td><td>20</td><td>14</td></tr>
-<tr><td><strong>Filter Udara</strong><small class="subline">FLT-030</small></td><td>65</td><td>31</td><td>18</td><td>22</td><td>16</td><td>9</td></tr>
-</tbody></table></div><p class="note"><i data-lucide="info"></i> Data ilustrasi. Angka stok lintas lokasi nantinya berasal dari data sinkronisasi antardatabase.</p></section>
+<section class="page-heading">
+  <div>
+    <div class="eyebrow">INVENTORY (FRAGMENTED PER NODE)</div>
+    <h1>Persediaan</h1>
+    <p>Ketersediaan stok fisik sparepart di Pusat Bekasi dan seluruh node cabang.</p>
+  </div>
+  <div style="display: flex; gap: 0.5rem;">
+    <button type="button" class="btn btn-primary" onclick="const f = document.getElementById('formStokPanel'); f.style.display = f.style.display === 'none' ? 'block' : 'none';">
+      <i data-lucide="plus"></i> Tambah stok (<%= branch %>)
+    </button>
+    <button type="button" class="btn btn-secondary" onclick="window.print()">
+      <i data-lucide="printer"></i> Cetak ringkasan
+    </button>
+  </div>
+</section>
+
+<section id="formStokPanel" class="panel" style="display: none; margin-bottom: 1.5rem; padding: 1.25rem;">
+  <h3 style="margin-top: 0; margin-bottom: 1rem;">Input Stok Masuk ke Node <%= branch %> (<%= activeCabang %>)</h3>
+  <form method="POST" action="/persediaan/tambah" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; align-items: end;">
+    <input type="hidden" name="role" value="<%= role %>">
+    <input type="hidden" name="branch" value="<%= branch %>">
+    <input type="hidden" name="kode_cabang" value="<%= activeCabang %>">
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Pilih Sparepart</label>
+      <select name="kode_part" required style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+        <% if (products.length === 0) { %>
+          <option value="">-- Input Master Barang dulu --</option>
+        <% } %>
+        <% products.forEach(p => { %>
+          <option value="<%= p.code %>"><%= p.code %> - <%= p.name %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Jumlah Masuk (Qty)</label>
+      <input type="number" name="qty" required min="1" placeholder="Contoh: 100" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+
+    <div>
+      <label style="display: block; font-size: 0.85rem; margin-bottom: 0.25rem;">Supplier / Sumber</label>
+      <input type="text" name="supplier" placeholder="PT Astra Otoparts" style="width: 100%; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 6px;">
+    </div>
+
+    <div>
+      <button type="submit" class="btn btn-primary" style="width: 100%;">Simpan Stok</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="toolbar">
+    <div class="search-box"><i data-lucide="search"></i><input id="tableSearch" placeholder="Cari kode atau nama barang..."></div>
+  </div>
+  <div class="table-scroll">
+    <table id="dataTable">
+      <thead>
+        <tr>
+          <th>Barang</th>
+          <% if (isCenter) { %>
+            <th>Bekasi (BKS)</th>
+            <th>Bandung (BDG)</th>
+            <th>Semarang (SMG)</th>
+            <th>Surabaya (SBY)</th>
+            <th>Malang (MLG)</th>
+            <th>Total Nasional</th>
+          <% } else { %>
+            <th>Stok Lokal (<%= branch %>)</th>
+            <th>Status</th>
+          <% } %>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (products.length === 0) { %>
+          <tr>
+            <td colspan="<%= isCenter ? 7 : 3 %>" style="text-align: center; padding: 1.5rem; color: #64748b;">
+              Belum ada katalog barang. Tambahkan dulu di menu <strong>Master barang</strong>.
+            </td>
+          </tr>
+        <% } %>
+        <% products.forEach(p => { %>
+          <tr>
+            <td><strong><%= p.name %></strong><small class="subline"><%= p.code %> · <%= p.brand %></small></td>
+            <% if (isCenter) { %>
+              <% const bks = branchStock[p.code + '_BKS'] || 0; %>
+              <% const bdg = branchStock[p.code + '_BDG'] || 0; %>
+              <% const smg = branchStock[p.code + '_SMG'] || 0; %>
+              <% const sby = branchStock[p.code + '_SBY'] || 0; %>
+              <% const mlg = branchStock[p.code + '_MLG'] || 0; %>
+              <td><%= bks %></td>
+              <td><%= bdg %></td>
+              <td><%= smg %></td>
+              <td><%= sby %></td>
+              <td><%= mlg %></td>
+              <td><strong><%= bks + bdg + smg + sby + mlg %></strong></td>
+            <% } else { %>
+              <td><strong><%= p.stock %></strong></td>
+              <td><span class="status <%= p.status === 'Tersedia' ? 'success' : p.status === 'Habis' ? 'danger' : 'warning' %>"><%= p.status %></span></td>
+            <% } %>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <p class="note"><i data-lucide="info"></i> Data live dari 5 node MongoDB (Scatter-Gather pada mode Pusat, Lokal pada mode Cabang).</p>
+</section>
 <%- include("../partials/layout-end") %>

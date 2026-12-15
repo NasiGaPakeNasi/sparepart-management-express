@@ -2,42 +2,89 @@
 <section class="page-heading">
   <div>
     <div class="eyebrow"><%= role === "pusat" ? "PUSAT DISTRIBUSI" : "OPERASIONAL TOKO" %></div>
-    <h1>Selamat datang, <%= role === "pusat" ? "Admin Pusat" : "Admin " + branch %></h1>
-    <p>Berikut ringkasan aktivitas persediaan dan operasional hari ini.</p>
+    <h1>Selamat datang, <%= userLabel %></h1>
+    <p>Ringkasan aktivitas persediaan dan distribusi lintas node MongoDB.</p>
   </div>
-  <div class="date-chip"><i data-lucide="calendar-days"></i> 01 Desember 2026</div>
 </section>
 
-<section class="stats-grid">
-  <article class="stat-card"><div class="stat-label">Total jenis barang <span class="stat-icon blue"><i data-lucide="package"></i></span></div><div class="stat-value"><%= dashboard.totalProducts %></div><div class="stat-foot">Data master sparepart</div></article>
-  <article class="stat-card"><div class="stat-label"><%= role === "pusat" ? "Stok pusat" : "Stok tersedia" %><span class="stat-icon green"><i data-lucide="layers"></i></span></div><div class="stat-value"><%= dashboard.stock %></div><div class="stat-foot">Unit persediaan</div></article>
-  <article class="stat-card"><div class="stat-label">Permintaan aktif <span class="stat-icon amber"><i data-lucide="clipboard-list"></i></span></div><div class="stat-value"><%= dashboard.requests %></div><div class="stat-foot">Perlu ditindaklanjuti</div></article>
-  <article class="stat-card"><div class="stat-label">Pengiriman berjalan <span class="stat-icon violet"><i data-lucide="truck"></i></span></div><div class="stat-value"><%= dashboard.shipments %></div><div class="stat-foot">Dalam proses distribusi</div></article>
+<section style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+  <div class="panel" style="padding: 1.25rem;">
+    <div style="font-size: 0.85rem; color: #64748b;">Total jenis barang</div>
+    <div style="font-size: 2rem; font-weight: 700; margin: 0.35rem 0;"><%= dashboard.totalProducts %></div>
+    <div style="font-size: 0.8rem; color: #64748b;">Katalog master (Replicated)</div>
+  </div>
+  <div class="panel" style="padding: 1.25rem;">
+    <div style="font-size: 0.85rem; color: #64748b;"><%= isCenter ? "Total stok nasional" : "Stok lokal " + branch %></div>
+    <div style="font-size: 2rem; font-weight: 700; margin: 0.35rem 0;"><%= dashboard.stock %></div>
+    <div style="font-size: 0.8rem; color: #64748b;">Unit tersedia (Fragmented)</div>
+  </div>
+  <div class="panel" style="padding: 1.25rem;">
+    <div style="font-size: 0.85rem; color: #64748b;">Permintaan aktif</div>
+    <div style="font-size: 2rem; font-weight: 700; margin: 0.35rem 0;"><%= dashboard.requests %></div>
+    <div style="font-size: 0.8rem; color: #64748b;">Menunggu persetujuan</div>
+  </div>
+  <div class="panel" style="padding: 1.25rem;">
+    <div style="font-size: 0.85rem; color: #64748b;">Pengiriman berjalan</div>
+    <div style="font-size: 2rem; font-weight: 700; margin: 0.35rem 0;"><%= dashboard.shipments %></div>
+    <div style="font-size: 0.8rem; color: #64748b;">Dalam proses distribusi</div>
+  </div>
 </section>
 
-<section class="dashboard-grid">
-  <article class="panel panel-main">
-    <div class="panel-heading"><div><h2>Aktivitas terbaru</h2><p>Ringkasan aktivitas persediaan dan transfer barang.</p></div><a class="text-link" href="/permintaan?role=<%= role %>&branch=<%= encodeURIComponent(branch) %>">Lihat semua <i data-lucide="arrow-up-right"></i></a></div>
-    <div class="table-scroll"><table><thead><tr><th>Nomor</th><th>Barang</th><th>Asal → Tujuan</th><th>Tanggal</th><th>Status</th></tr></thead><tbody>
-      <% requests.slice(0, 4).forEach(r => { %>
-        <tr><td class="mono"><%= r.id %></td><td><strong><%= r.item %></strong><small class="subline"><%= r.qty %> unit</small></td><td><%= r.from %> → <%= r.to %></td><td><%= r.date %></td><td><span class="status <%= r.status === "Disetujui" ? "success" : r.status === "Dalam pengiriman" ? "info" : r.status === "Diterima" ? "neutral" : "warning" %>"><%= r.status %></span></td></tr>
+<section style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.25rem;">
+  <div class="panel">
+    <div style="padding: 1rem 1.25rem; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h3 style="margin: 0;">Aktivitas distribusi terbaru</h3>
+        <small style="color: #64748b;">Log permintaan dan pengiriman barang real-time.</small>
+      </div>
+      <a href="/pengiriman?role=<%= role %>&branch=<%= encodeURIComponent(branch) %>" style="font-size: 0.85rem;">Lihat semua</a>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Nomor</th>
+            <th>Barang</th>
+            <th>Asal → Tujuan</th>
+            <th>Qty</th>
+            <th>Tanggal</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% const activities = [...shipments, ...requests].slice(0, 8); %>
+          <% if (activities.length === 0) { %>
+            <tr><td colspan="6" style="text-align: center; padding: 1.5rem; color: #64748b;">Belum ada aktivitas distribusi di MongoDB.</td></tr>
+          <% } %>
+          <% activities.forEach(a => { %>
+            <tr>
+              <td class="mono"><%= a.id %></td>
+              <td><strong><%= a.item %></strong></td>
+              <td><%= a.from %> → <%= a.to %></td>
+              <td><%= a.qty %></td>
+              <td><%= a.date %></td>
+              <td><span class="status <%= a.status === 'Diterima' || a.status === 'Disetujui' ? 'success' : 'warning' %>"><%= a.status %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="panel" style="padding: 1.25rem;">
+    <h3 style="margin-top: 0;">Ringkasan lokasi (5 Node)</h3>
+    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 1rem;">Status koneksi Tailscale & stok per node.</p>
+    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+      <% branchNodes.forEach(n => { %>
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.65rem 0.75rem; border: 1px solid #e2e8f0; border-radius: 8px;">
+          <div>
+            <strong><%= n.name %> (<%= n.code %>)</strong>
+            <div style="font-size: 0.8rem; color: #64748b;"><%= n.totalStock %> unit tersedia</div>
+          </div>
+          <span class="status <%= n.online ? 'success' : 'danger' %>"><%= n.status %></span>
+        </div>
       <% }) %>
-    </tbody></table></div>
-  </article>
-  <article class="panel">
-    <div class="panel-heading"><div><h2>Ringkasan lokasi</h2><p>Perkiraan persediaan per cabang.</p></div></div>
-    <% const locationStock = [1240, 986, 1105, 874, 765]; branches.forEach((name, i) => { %>
-      <div class="location-row"><div class="location-avatar"><%= name.charAt(0) %></div><div class="location-copy"><strong><%= name %></strong><small><%= locationStock[i].toLocaleString("id-ID") %> unit tersedia</small></div><span class="mini-status">Aktif</span></div>
-    <% }) %>
-  </article>
-</section>
-
-<section class="panel">
-  <div class="panel-heading"><div><h2>Perlu perhatian</h2><p>Informasi yang membutuhkan tindak lanjut.</p></div></div>
-  <div class="attention-grid">
-    <% dashboard.attention.forEach(item => { %>
-      <div class="attention-item"><span class="attention-count"><%= item.count %></span><div><strong><%= item.title %></strong><small><%= item.desc %></small></div></div>
-    <% }) %>
+    </div>
   </div>
 </section>
 <%- include("../partials/layout-end") %>
